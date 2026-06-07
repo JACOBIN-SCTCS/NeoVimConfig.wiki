@@ -8,3 +8,4 @@
 ---
 
 \nvim-data\mason\packages\ , if some ls make use of a python package, replace the virtual environment present with a newly created one having the language server installed.
+Sonarlint language server was installed manually through Mason
