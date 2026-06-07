@@ -4,3 +4,7 @@
 4. Download fd https://github.com/sharkdp/fd
 5. Download ripgrep https://github.com/burntsushi/ripgrep
 6. Node js must already be installed.
+
+---
+
+\nvim-data\mason\packages\ , if some ls make use of a python package, replace the virtual environment present with a newly created one having the language server installed.
