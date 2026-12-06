@@ -101,5 +101,88 @@ task deployExploded(type: Sync) {
 Now using the command `gradle wd` and `gradle wu` we can deploy and undeploy application.
 
 
+---
+
+- Download the release jar files from [Link](https://github.com/hiro345g/gradle-cargo-2026-plugin)
+- $env:CATALINA_HOME='' ; <gradle command>
+- Put the downloaded jar files under a folder named plugin_gradle inside the gradle project
+- To use the plugin; in one terminal : gradle --offline cargoStartLocal , in another terminal. gradle --offline --continuous cargoRedeployLocal
+- To stop the application: gradle --offline cargoStopLocal
+
+```
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+       classpath files('plugin_gradle/gradle-cargo-2026-plugin-1.0.0.jar')
+       classpath 'org.codehaus.cargo:cargo-daemon-client:1.10.0'
+       classpath 'org.codehaus.cargo:cargo-ant:1.10.0'
+    }
+}
+
+apply plugin: 'java'
+apply plugin: 'war'
+apply plugin: 'io.github.hiro345g.cargo-2026'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    } 
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+        resources {
+            srcDirs = []
+        }
+    }
+}
+
+war {
+    from('src') {
+        into 'WEB-INF/classes'
+    }
+    webAppDirectory = file('WebContent')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+dependencies {
+   implementation fileTree(dir:"WebContent/WEB-INF/lib", include: "*.jar")
+}
+
+def tomcatHome = System.getenv('CATALINA_HOME')
+if (!tomcatHome) {
+    throw new GradleException('Set CATALINA_HOME to your Tomcat directory')
+}
+
+cargo {
+    containerId = 'tomcat8x' // Use the ID matching your Tomcat version
+    local {
+        homeDir = file(tomcatHome)
+    }
+    deployable {
+        context = 'myapp'
+    }
+}
+
+tasks.named('cargoRunLocal') {
+    dependsOn tasks.named('war')
+}
+tasks.named('cargoRedeployLocal') {
+    dependsOn tasks.named('war')
+}
+
+```
+
+
+
 
 
